@@ -50,4 +50,4 @@ jobs:
           done
       - name: Build NEWOS syscall wrapper objects (host compiler only)
         run: |
-          make -C build-newos -o ../configure -j2 subdir=misc misc/subdir_lib
+          make -C build-newos -o "$GITHUB_WORKSPACE/configure" -j2 subdir=misc misc/subdir_lib
