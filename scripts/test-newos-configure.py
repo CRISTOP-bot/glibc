@@ -53,11 +53,11 @@ for line in (arch_dir / "syscalls.list").read_text().splitlines():
     line = line.split("#", 1)[0].strip()
     if line:
         rows.append(line.split())
-expected = {"close": "close", "getpid": "getpid", "open": "open",
-            "read": "read", "write": "write"}
+expected = {"arch_prctl": "arch_prctl", "close": "close", "getpid": "getpid",
+            "open": "open", "read": "read", "write": "write"}
 assert {row[0]: row[2] for row in rows} == expected
-expected_args = {"close": "i:i", "getpid": "Ei:", "open": "i:siv",
-                 "read": "i:ibU", "write": "i:ibU"}
+expected_args = {"arch_prctl": "i:ii", "close": "i:i", "getpid": "Ei:",
+                 "open": "i:siv", "read": "i:ibU", "write": "i:ibU"}
 assert {row[0]: row[3] for row in rows} == expected_args
 assert not any(row[3].startswith("C") for row in rows), \
     "thread cancellation is not supported by the current NEWOS ABI"
@@ -67,7 +67,8 @@ numbers = dict((name, int(number)) for name, number in
                           (arch_dir / "arch-syscall.h").read_text(), re.M))
 assert all(row[2] in numbers for row in rows)
 assert numbers == {"read": 0, "write": 1, "open": 2, "close": 3,
-                   "getpid": 39}, "unreviewed syscall became visible to generic wrappers"
+                   "getpid": 39, "arch_prctl": 158}, \
+    "unreviewed syscall became visible to generic wrappers"
 abi_tags = []
 for line in (root / "abi-tags").read_text().splitlines():
     fields = line.split("#", 1)[0].split()
