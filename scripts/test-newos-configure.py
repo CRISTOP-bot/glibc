@@ -61,6 +61,8 @@ numbers = dict((name, int(number)) for name, number in
                re.findall(r"^#define\s+__NR_(\w+)\s+(\d+)",
                           (arch_dir / "arch-syscall.h").read_text(), re.M))
 assert all(row[2] in numbers for row in rows)
+assert numbers == {"read": 0, "write": 1, "open": 2, "close": 3,
+                   "getpid": 39}, "unreviewed syscall became visible to generic wrappers"
 configure = (root / "configure").read_text(errors="replace")
 assert 'ls -d $srcdir/sysdeps/*/preconfigure' in configure
 print("NEWOS target/syscall source smoke test: PASS (configure/build/runtime not tested)")
