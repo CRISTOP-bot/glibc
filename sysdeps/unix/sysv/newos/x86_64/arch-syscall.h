@@ -13,6 +13,10 @@
 #define __NR_brk 12
 #define __NR_mmap 9
 #define __NR_exit_group 231
+#define __NR_getuid 102
+#define __NR_getgid 104
+#define __NR_geteuid 107
+#define __NR_getegid 108
 #define __NR_mprotect 10
 #define __NR_munmap 11
 #define __NR_getpid 39
