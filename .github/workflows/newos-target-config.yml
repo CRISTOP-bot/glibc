@@ -38,7 +38,14 @@ jobs:
             --build=x86_64-pc-linux-gnu \
             --host=x86_64-pc-newos \
             --prefix=/usr \
+            --disable-shared \
             --disable-werror \
             CC=gcc
       - name: Generate actual glibc syscall wrapper list
-        run: make -C build-newos -j2 "$GITHUB_WORKSPACE/build-newos/sysd-syscalls"
+        run: |
+          make -C build-newos -j2 "$GITHUB_WORKSPACE/build-newos/sysd-syscalls"
+          grep -F '#define MODULE_libc ' build-newos/libc-modules.h
+          grep -F '#define MODULE_libm ' build-newos/libc-modules.h
+          for call in 'close NUMBER=3' 'getpid NUMBER=39' 'open NUMBER=2' 'read NUMBER=0' 'write NUMBER=1'; do
+            grep -F "#### CALL=$call" build-newos/sysd-syscalls
+          done
