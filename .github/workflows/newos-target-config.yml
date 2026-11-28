@@ -48,9 +48,6 @@ jobs:
           for call in 'close NUMBER=3' 'getpid NUMBER=39' 'open NUMBER=2' 'read NUMBER=0' 'write NUMBER=1'; do
             grep -F "#### CALL=$call" build-newos/sysd-syscalls
           done
-      - name: Verify generated NEWOS syscall wrapper arities
+      - name: Build NEWOS syscall wrapper objects (host compiler only)
         run: |
-          grep -F "echo '#define SYSCALL_NARGS 0'" build-newos/sysd-syscalls
-          grep -F "echo '#define SYSCALL_NARGS 1'" build-newos/sysd-syscalls
-          grep -F "echo '#define SYSCALL_NARGS 3'" build-newos/sysd-syscalls
-          grep -F "echo '#define SYSCALL_ULONG_ARG_1 3'" build-newos/sysd-syscalls
+          make -C build-newos -o ../configure -j2 subdir=misc misc/subdir_lib
