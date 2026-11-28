@@ -58,7 +58,7 @@ The x86_64 `arch-syscall.h` number map is derived from the NEWOS kernel ABI pinn
 
 ## x86_64 syscall entry milestone
 
-The branch now contains `sysdeps/unix/sysv/newos/x86_64/sysdep.h`, `sysdep.S`, `syscall.S`, and an explicit `arch-syscall.h` table. The low-level path uses NEWOS `int $0x80`, the documented register order (`rax` number; `rdi`, `rsi`, `rdx`, `r10`, `r8`, `r9` arguments), and the kernel's negative-return error check. The number table was cross-checked against the kernel header pinned by NEWOS (53 definitions matched). The low-level errno trampoline follows glibc's negative-errno convention; because NEWOS still collapses most failures to `-1`, those failures will currently appear as `EPERM`. That is explicitly a kernel ABI blocker, not solved by this glibc code.
+The branch now contains `sysdeps/unix/sysv/newos/x86_64/sysdep.h`, `sysdep.S`, `syscall.S`, and an explicit `arch-syscall.h` table. The low-level path uses NEWOS `int $0x80`, the documented register order (`rax` number; `rdi`, `rsi`, `rdx`, `r10`, `r8`, `r9` arguments), and the kernel's negative-return error check. An initial audit checked 53 compatible-number candidates against the kernel header; the active header was then narrowed to only five reviewed definitions because glibc can generate generic wrappers whenever `__NR_*` macros are visible. The low-level errno trampoline follows glibc's negative-errno convention; because NEWOS still collapses most failures to `-1`, those failures will currently appear as `EPERM`. That is explicitly a kernel ABI blocker, not solved by this glibc code.
 
 A GitHub Actions smoke workflow passed on commits `e75f880d811cb1605c31a37a8658eaded42f6e9e`, `23d9260d645825487696e531e9e5c33cde2d46f7`, and `3a0b64faa4e815deb709510446a31f1c152185fd`. It checks target-name normalization, the preconfigure decisions, syscall source shape, and syscall-number agreement encoded in the committed table. It does **not** run glibc `configure`, compile glibc, or boot/run an executable in NEWOS.
 
@@ -71,8 +71,6 @@ A GitHub Actions smoke workflow passed on commits `e75f880d811cb1605c31a37a8658e
 - No local compiler, Make, Autoconf, or Git is available in this workspace. No glibc configure/build or NEWOS runtime test has been run here.
 
 
-## Minimal generated syscall wrappers
+## Preventing accidental generic syscall exposure
 
-`sysdeps/unix/sysv/newos/x86_64/syscalls.list` now opts into only five generic syscall wrappers: `read`, `write`, `open`, `close`, and `getpid`. These entries use the NEWOS x86_64 syscall numbers and generic argument shapes verified from the kernel ABI. This is intentionally an initial allowlist, not a declaration that the full glibc syscall surface is available. In particular, no Linux-only syscall tables, socket calls, process creation, or signal calls are inherited. `open` currently has only the kernel's existing behavior; full POSIX mode/flag/error semantics remain incomplete.
-
-The GitHub Actions smoke test passed for the code-only commits through `9731aec3a029592e777dcb043ee11f1d056df54b`; it checks this allowlist against the committed number map but does not execute glibc's `make-syscalls.sh` or compile the resulting stubs.
+The first ABI audit found 53 candidates with matching numbers, but matching numbers alone do not prove data-layout or error-semantics compatibility. Because glibc can generate stubs from generic `sysdeps/unix/syscalls.list` when `__NR_*` names exist, `arch-syscall.h` now exports only the five calls in the reviewed wrapper allowlist. This intentionally defers all other numbers until their wrappers and layouts are implemented. CI checks the active macro set equals that allowlist.
