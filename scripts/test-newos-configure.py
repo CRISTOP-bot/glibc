@@ -71,6 +71,16 @@ for line in (root / "abi-tags").read_text().splitlines():
 newos_abi = next((fields for fields in abi_tags
                   if fields[0] == ".*-.*-newos.*"), None)
 assert newos_abi == [".*-.*-newos.*", "6", "0.0.0"]
+errno_header = (root / "sysdeps/unix/sysv/newos/bits/errno.h").read_text()
+errno_values = dict((name, int(value)) for name, value in
+                    re.findall(r"^#define\s+(E[A-Z0-9_]+)\s+(\d+)\s*$",
+                               errno_header, re.M))
+for name, value in {"EPERM": 1, "ENOENT": 2, "EINTR": 4, "EIO": 5,
+                    "EBADF": 9, "EAGAIN": 11, "ENOMEM": 12,
+                    "EFAULT": 14, "EINVAL": 22, "ERANGE": 34,
+                    "ENOSYS": 38, "EILSEQ": 84, "ECANCELED": 125}.items():
+    assert errno_values.get(name) == value, (name, errno_values.get(name))
+assert "#define EWOULDBLOCK EAGAIN" in errno_header
 configure = (root / "configure").read_text(errors="replace")
 assert 'ls -d $srcdir/sysdeps/*/preconfigure' in configure
 print("NEWOS target/syscall source smoke test: PASS (configure/build/runtime not tested)")
