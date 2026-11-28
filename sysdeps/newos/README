@@ -30,3 +30,16 @@ CI configures glibc and generates the actual `sysd-syscalls` file. It then
 assembles stubs derived from those generated rules with the host assembler as
 an ABI smoke test. This does not build a complete `libc.a`, does not use the
 NEWOS cross compiler, and does not execute a binary under NEWOS.
+
+The current verified allowlist has six entries: `read`, `write`, `open`,
+`close`, `getpid`, and `arch_prctl`. The last wraps NEWOS's `ARCH_SET_FS` /
+`ARCH_GET_FS` interface used to establish the initial thread pointer; it does
+not enable `pthread_create`, cancellation, or thread-local errno across threads.
+
+Latest CI also checks generated wrapper object disassembly and exported
+symbols. It passes `configure`, actual `sysd-syscalls` generation, and
+assembler-only smoke objects using host GCC. A broader `make all` attempt
+reached `csu` and failed in glibc TLS/rtld offset generation due to missing
+`struct pthread`, `pthread_mutex_t`, and complete thread-runtime support.
+No complete `libc.a`, NEWOS-cross-compiler build, or NEWOS runtime test is
+currently verified.
