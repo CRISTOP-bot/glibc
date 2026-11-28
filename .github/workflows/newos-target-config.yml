@@ -91,4 +91,4 @@ jobs:
             objdump -d "$obj" | grep -E 'cd 80[[:space:]]+int'
             nm -g --defined-only "$obj"
           done
-          test "$(find ../build-newos/newos-wrapper-smoke -name '*.o' | wc -l)" -eq 6
+          test "$(find ../build-newos/newos-wrapper-smoke -name '*.o' | wc -l)" -eq 9
