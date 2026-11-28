@@ -2,6 +2,7 @@
 # non-cancellable syscall signatures and are suitable only for the explicitly
 # single-threaded first milestone.  Replace them with cancellation-aware C
 # wrappers if NEWOS adds pthread support; do not imply cancellation semantics.
+arch_prctl      -       arch_prctl      i:ii    __arch_prctl    arch_prctl
 close           -       close           i:i     __libc_close     __close close
 getpid          -       getpid          Ei:     __getpid         getpid
 open            -       open            i:siv   __libc_open __open open
