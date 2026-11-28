@@ -1,0 +1,8 @@
+# Select the generic Unix System V syscall layer for NEWOS.
+# This only identifies the target to configure; it does not imply a working port.
+case "$os" in
+newos*)
+  base_os=unix/sysv
+  libc_config_ok=yes
+  ;;
+esac
