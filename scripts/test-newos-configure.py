@@ -45,6 +45,22 @@ assert "cmpq $-4095, %rax" in sysdep and "jae SYSCALL_ERROR_LABEL" in sysdep
 assert "int $0x80" in syscall_asm and "movq %r8, %r10" in syscall_asm
 assert "neg %RAX_LP" in sysdep_asm
 assert "syscall;" not in sysdep and '"syscall\\n' not in sysdep
+
+# Keep generated syscall wrappers restricted to calls with a verified number
+# and generic ABI signature.  These rows follow glibc's syscalls.list format.
+rows = []
+for line in (arch_dir / "syscalls.list").read_text().splitlines():
+    line = line.split("#", 1)[0].strip()
+    if line:
+        rows.append(line.split())
+expected = {"close": "close", "getpid": "getpid", "open": "open",
+            "read": "read", "write": "write"}
+assert {row[0]: row[2] for row in rows} == expected
+import re
+numbers = dict((name, int(number)) for name, number in
+               re.findall(r"^#define\s+__NR_(\w+)\s+(\d+)",
+                          (arch_dir / "arch-syscall.h").read_text(), re.M))
+assert all(row[2] in numbers for row in rows)
 configure = (root / "configure").read_text(errors="replace")
 assert 'ls -d $srcdir/sysdeps/*/preconfigure' in configure
 print("NEWOS target/syscall source smoke test: PASS (configure/build/runtime not tested)")
