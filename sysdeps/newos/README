@@ -1,16 +1,20 @@
 NEWOS system-dependent glibc support
 ====================================
 
-This directory is selected for a NEWOS target after sysdeps/newos/preconfigure
-sets base_os=unix/sysv. The hook only enables target discovery; it is not
-evidence that this port builds or runs.
+This directory is selected for the x86_64 NEWOS target after
+sysdeps/newos/preconfigure sets base_os=unix/sysv. The hook enables target
+discovery only; it is not evidence that this port builds or runs. Other
+architectures are not enabled.
 
 NEWOS accepts static x86_64 ET_EXEC programs. Its kernel does not currently
 provide fork/execve, delivered signals, POSIX threads, file-backed mmap,
 sockets, or a dynamic loader. Do not reuse Linux syscall tables or Linux-only
 implementations unless an ABI contract is verified to match NEWOS exactly.
 
-Keep the supported syscall surface explicit, preserve the verified error
-convention, and add target tests as each primitive is implemented. This port
+Keep the supported syscall surface explicit and add target tests as each
+primitive is implemented. The current Linux-compatible syscall dispatcher
+returns generic -1 for most failures instead of a specific negative errno;
+that does not satisfy glibc's errno contract and must be fixed or translated
+before ordinary libc error handling can be considered reliable. This port
 remains experimental until a cross build, static executable run, and runtime
 tests have completed in NEWOS.
