@@ -6,7 +6,7 @@
 
 `newos*` is now accepted by `scripts/config.sub`, which allows glibc's build tooling to normalize names such as `x86_64-newos` to `x86_64-pc-newos`. This was tested with the checked-in `config.sub` for `x86_64-newos`, `x86_64-unknown-newos`, and `i686-newos`.
 
-This is only target-name plumbing. glibc `configure` does not yet select a NEWOS sysdeps layer; no configuration, compilation, libc artifact, runtime test, or NEWOS boot test has been completed. The next code milestone must add an explicit `sysdeps/unix/sysv/newos` layer and prove its configure selection without borrowing Linux implementations that NEWOS does not provide.
+This was only target-name plumbing. A subsequent configure-discovery milestone now selects an explicit x86_64 NEWOS sysdeps path; see below. No full glibc configure, compilation, libc artifact, runtime test, or NEWOS boot test has been completed.
 
 ## Repositories and audited revisions
 
@@ -54,3 +54,18 @@ A configure/build success on the host is not a port. Do not mark a milestone com
 `sysdeps/newos/preconfigure` now selects `base_os=unix/sysv` and enables the configure platform gate only for x86_64 NEWOS. That lets the normal sysdeps resolver discover `sysdeps/unix/sysv/newos`; it does not imply the sysdeps are implemented or that `configure` completes. `scripts/test-newos-configure.py` checks triplet normalization, the preconfigure decisions, and required path presence. It is a smoke test, not a glibc configure/build/runtime test.
 
 The x86_64 `arch-syscall.h` number map is derived from the NEWOS kernel ABI pinned by the NEWOS superproject. It deliberately omits calls whose signatures or behavior do not match Linux, including nanosleep, fork/execve, signal delivery, and POSIX sockets. Even for the Linux-numbered subset, the current kernel syscall layer returns generic `-1` for most failures rather than a specific negative errno. Correct errno behavior is a blocker for a reliable glibc port; the number map alone is not a working syscall layer.
+
+
+## x86_64 syscall entry milestone
+
+The branch now contains `sysdeps/unix/sysv/newos/x86_64/sysdep.h`, `sysdep.S`, `syscall.S`, and an explicit `arch-syscall.h` table. The low-level path uses NEWOS `int $0x80`, the documented register order (`rax` number; `rdi`, `rsi`, `rdx`, `r10`, `r8`, `r9` arguments), and the kernel's negative-return error check. The number table was cross-checked against the kernel header pinned by NEWOS (53 definitions matched). The low-level errno trampoline follows glibc's negative-errno convention; because NEWOS still collapses most failures to `-1`, those failures will currently appear as `EPERM`. That is explicitly a kernel ABI blocker, not solved by this glibc code.
+
+A GitHub Actions smoke workflow passed on commits `e75f880d811cb1605c31a37a8658eaded42f6e9e`, `23d9260d645825487696e531e9e5c33cde2d46f7`, and `3a0b64faa4e815deb709510446a31f1c152185fd`. It checks target-name normalization, the preconfigure decisions, syscall source shape, and syscall-number agreement encoded in the committed table. It does **not** run glibc `configure`, compile glibc, or boot/run an executable in NEWOS.
+
+## Current blockers and next milestones
+
+- The generic Unix syscall wrapper list must be reconciled with the exact NEWOS call surface; unsupported operations need deliberate `ENOSYS` stubs, not Linux number assumptions.
+- The kernel issue [NEWOS-kernel #3](https://github.com/CRISTOP-bot/NEWOS-kernel/issues/3) records the required specific negative-errno contract.
+- glibc still needs errno headers, startup/CRT integration, a supported syscall-wrapper set, and actual build-system integration. The current sysdeps directories include scope notes and low-level syscall code only.
+- The kernel lacks fork/execve, delivered signals, POSIX threads, file-backed mmap, and dynamic loading. A fully functional glibc port cannot be claimed until its required process/thread ABI is implemented or a genuinely supported static-only scope is proven.
+- No local compiler, Make, Autoconf, or Git is available in this workspace. No glibc configure/build or NEWOS runtime test has been run here.
