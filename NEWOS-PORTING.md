@@ -2,6 +2,12 @@
 
 **Status: NOT PORTED.** This file records the first compatibility audit for the proposed port. No glibc build, target configuration, runtime test, or NEWOS boot test has been completed by this change.
 
+## First code milestone: target triplet recognition
+
+`newos*` is now accepted by `scripts/config.sub`, which allows glibc's build tooling to normalize names such as `x86_64-newos` to `x86_64-pc-newos`. This was tested with the checked-in `config.sub` for `x86_64-newos`, `x86_64-unknown-newos`, and `i686-newos`.
+
+This is only target-name plumbing. glibc `configure` does not yet select a NEWOS sysdeps layer; no configuration, compilation, libc artifact, runtime test, or NEWOS boot test has been completed. The next code milestone must add an explicit `sysdeps/unix/sysv/newos` layer and prove its configure selection without borrowing Linux implementations that NEWOS does not provide.
+
 ## Repositories and audited revisions
 
 - glibc working fork: `https://github.com/CRISTOP-bot/glibc`
