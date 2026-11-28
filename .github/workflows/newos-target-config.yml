@@ -93,3 +93,10 @@ jobs:
           done
           test "$(find ../build-newos/newos-wrapper-smoke -name '*.o' | wc -l)" -eq 11
 
+
+      - name: Attempt NEWOS _exit C compilation with host compiler
+        run: |
+          ln -sfn "$GITHUB_WORKSPACE/configure" "$GITHUB_WORKSPACE/../configure"
+          ln -sfn "$GITHUB_WORKSPACE/config.make.in" "$GITHUB_WORKSPACE/../config.make.in"
+          trap 'rm -f "$GITHUB_WORKSPACE/../configure" "$GITHUB_WORKSPACE/../config.make.in"' EXIT
+          make -C ../build-newos -j2 subdir=posix posix/_exit.o
