@@ -50,4 +50,9 @@ jobs:
           done
       - name: Build NEWOS syscall wrapper objects (host compiler only)
         run: |
-          make -C build-newos -o "$GITHUB_WORKSPACE/configure" -j2 subdir=misc misc/subdir_lib
+          # glibc's recursive Makefile stores this source prerequisite relative
+          # to the source root as ../configure.  Provide the equivalent link
+          # for this CI build and remove it afterward; no repository file changes.
+          ln -sfn "$GITHUB_WORKSPACE/configure" "$GITHUB_WORKSPACE/../configure"
+          trap 'rm -f "$GITHUB_WORKSPACE/../configure"' EXIT
+          make -C build-newos -j2 subdir=misc misc/subdir_lib
