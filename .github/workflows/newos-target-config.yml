@@ -50,5 +50,5 @@ jobs:
           done
       - name: Compile NEWOS syscall wrapper objects (host compiler only)
         run: |
-          grep -E 'read\.o|write\.o|open\.o|close\.o|getpid\.o' build-newos/sysd-syscalls | head -80
+          grep -nE 'read|write|open|close|getpid|compile-syscall' build-newos/sysd-syscalls | head -160
           make -C build-newos/misc -j2 read.o write.o open.o close.o getpid.o
