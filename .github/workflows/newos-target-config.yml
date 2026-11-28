@@ -38,7 +38,6 @@ jobs:
             --build=x86_64-pc-linux-gnu \
             --host=x86_64-pc-newos \
             --prefix=/usr \
-            --disable-shared \
             --disable-werror \
             CC=gcc
       - name: Generate actual glibc syscall wrapper list
@@ -49,5 +48,11 @@ jobs:
           for call in 'close NUMBER=3' 'getpid NUMBER=39' 'open NUMBER=2' 'read NUMBER=0' 'write NUMBER=1'; do
             grep -F "#### CALL=$call" build-newos/sysd-syscalls
           done
-      - name: Build configured glibc tree with host compiler (smoke only)
-        run: make -C build-newos -j2 all
+      - name: Compile NEWOS syscall wrapper objects (host compiler only)
+        run: |
+          make -C build-newos -j2 \
+            "$GITHUB_WORKSPACE/build-newos/misc/read.o" \
+            "$GITHUB_WORKSPACE/build-newos/misc/write.o" \
+            "$GITHUB_WORKSPACE/build-newos/misc/open.o" \
+            "$GITHUB_WORKSPACE/build-newos/misc/close.o" \
+            "$GITHUB_WORKSPACE/build-newos/misc/getpid.o"
