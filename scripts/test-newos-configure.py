@@ -56,6 +56,11 @@ for line in (arch_dir / "syscalls.list").read_text().splitlines():
 expected = {"close": "close", "getpid": "getpid", "open": "open",
             "read": "read", "write": "write"}
 assert {row[0]: row[2] for row in rows} == expected
+expected_args = {"close": "i:i", "getpid": "Ei:", "open": "i:siv",
+                 "read": "i:ibU", "write": "i:ibU"}
+assert {row[0]: row[3] for row in rows} == expected_args
+assert not any(row[3].startswith("C") for row in rows), \
+    "thread cancellation is not supported by the current NEWOS ABI"
 import re
 numbers = dict((name, int(number)) for name, number in
                re.findall(r"^#define\s+__NR_(\w+)\s+(\d+)",
