@@ -1,0 +1,4 @@
+# NEWOS currently supports static executables only.  This records glibc's
+# libc ABI SONAME version for internal build/module metadata; it does not
+# claim that shared libraries or a dynamic loader are supported.
+libc=6
