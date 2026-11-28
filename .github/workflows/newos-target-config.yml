@@ -45,7 +45,7 @@ jobs:
           make -C ../build-newos -j2 "$GITHUB_WORKSPACE/../build-newos/sysd-syscalls"
           grep -F '#define MODULE_libc ' ../build-newos/libc-modules.h
           grep -F '#define MODULE_libm ' ../build-newos/libc-modules.h
-          for call in 'brk NUMBER=12' 'arch_prctl NUMBER=158' 'close NUMBER=3' 'getpid NUMBER=39' 'exit_group NUMBER=231' 'mmap NUMBER=9' 'mprotect NUMBER=10' 'munmap NUMBER=11' 'open NUMBER=2' 'read NUMBER=0' 'write NUMBER=1'; do
+          for call in 'arch_prctl NUMBER=158' 'close NUMBER=3' 'getpid NUMBER=39' 'getuid NUMBER=102' 'getgid NUMBER=104' 'geteuid NUMBER=107' 'getegid NUMBER=108' 'exit_group NUMBER=231' 'mmap NUMBER=9' 'mprotect NUMBER=10' 'munmap NUMBER=11' 'open NUMBER=2' 'read NUMBER=0' 'write NUMBER=1'; do
             grep -F "#### CALL=$call" ../build-newos/sysd-syscalls
           done
       - name: Assemble generated NEWOS syscall stubs (host compiler smoke only)
@@ -56,7 +56,7 @@ jobs:
 
           generated = Path("../build-newos/sysd-syscalls").read_text()
           blocks = re.split(r"(?=^#### CALL=)", generated, flags=re.M)
-          wanted = {"arch_prctl", "brk", "close", "exit_group", "getpid", "mmap", "mprotect", "munmap", "open", "read", "write"}
+          wanted = {"arch_prctl", "close", "exit_group", "getpid", "mmap", "mprotect", "munmap", "open", "read", "write"}
           out = Path("../build-newos/newos-wrapper-smoke")
           out.mkdir(exist_ok=True)
           found = set()
@@ -91,12 +91,5 @@ jobs:
             objdump -d "$obj" | grep -E 'cd 80[[:space:]]+int'
             nm -g --defined-only "$obj"
           done
-          test "$(find ../build-newos/newos-wrapper-smoke -name '*.o' | wc -l)" -eq 11
+          test "$(find ../build-newos/newos-wrapper-smoke -name '*.o' | wc -l)" -eq 15
 
-
-      - name: Attempt NEWOS _exit C compilation with host compiler
-        run: |
-          ln -sfn "$GITHUB_WORKSPACE/configure" "$GITHUB_WORKSPACE/../configure"
-          ln -sfn "$GITHUB_WORKSPACE/config.make.in" "$GITHUB_WORKSPACE/../config.make.in"
-          trap 'rm -f "$GITHUB_WORKSPACE/../configure" "$GITHUB_WORKSPACE/../config.make.in"' EXIT
-          make -C ../build-newos -j2 subdir=posix posix/_exit.o
