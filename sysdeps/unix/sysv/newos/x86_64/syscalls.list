@@ -1,0 +1,8 @@
+# NEWOS x86_64: direct wrappers whose syscall number and register signature
+# match the glibc generic syscall template.  This is intentionally small.
+# Keep unsupported operations out; do not assume Linux syscall availability.
+close           -       close           Ci:i    __libc_close     __close close
+getpid          -       getpid          Ei:     __getpid         getpid
+open            -       open            Ci:siv  __libc_open __open open
+read            -       read            Ci:ibU  __libc_read      __read read
+write           -       write           Ci:ibU  __libc_write     __write write
