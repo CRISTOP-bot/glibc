@@ -88,7 +88,7 @@ jobs:
           done
           find ../build-newos/newos-wrapper-smoke -name '*.o' -print
           for obj in ../build-newos/newos-wrapper-smoke/*.o; do
-            objdump -d "$obj" | grep -F 'int $0x80'
+            objdump -d "$obj" | grep -E 'cd 80[[:space:]]+int'
             nm -g --defined-only "$obj"
           done
           test "$(find ../build-newos/newos-wrapper-smoke -name '*.o' | wc -l)" -eq 5
