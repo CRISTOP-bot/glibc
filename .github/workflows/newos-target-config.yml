@@ -48,5 +48,5 @@ jobs:
           for call in 'close NUMBER=3' 'getpid NUMBER=39' 'open NUMBER=2' 'read NUMBER=0' 'write NUMBER=1'; do
             grep -F "#### CALL=$call" build-newos/sysd-syscalls
           done
-      - name: Compile NEWOS libc archive with host compiler (smoke only)
-        run: make -C build-newos -j2 libc.a
+      - name: Build configured glibc tree with host compiler (smoke only)
+        run: make -C build-newos -j2 all
