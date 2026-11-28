@@ -50,9 +50,5 @@ jobs:
           done
       - name: Compile NEWOS syscall wrapper objects (host compiler only)
         run: |
-          make -C build-newos -j2 \
-            "$GITHUB_WORKSPACE/build-newos/misc/read.o" \
-            "$GITHUB_WORKSPACE/build-newos/misc/write.o" \
-            "$GITHUB_WORKSPACE/build-newos/misc/open.o" \
-            "$GITHUB_WORKSPACE/build-newos/misc/close.o" \
-            "$GITHUB_WORKSPACE/build-newos/misc/getpid.o"
+          grep -E 'read\.o|write\.o|open\.o|close\.o|getpid\.o' build-newos/sysd-syscalls | head -80
+          make -C build-newos/misc -j2 read.o write.o open.o close.o getpid.o
