@@ -43,3 +43,9 @@ reached `csu` and failed in glibc TLS/rtld offset generation due to missing
 `struct pthread`, `pthread_mutex_t`, and complete thread-runtime support.
 No complete `libc.a`, NEWOS-cross-compiler build, or NEWOS runtime test is
 currently verified.
+
+The allowlist now additionally includes `mmap`, `mprotect`, and `munmap` for
+NEWOS's anonymous memory mapping subset, and `exit_group` for process
+termination. `sysdeps/unix/sysv/newos/_exit.c` uses `exit_group` and retains a
+non-returning fallback loop. File-backed mappings, dynamic loading, and
+general Linux VM semantics are not implied.
