@@ -69,8 +69,10 @@ for line in (root / "abi-tags").read_text().splitlines():
     if fields:
         abi_tags.append(fields)
 newos_abi = next((fields for fields in abi_tags
-                  if fields[0] == ".*-.*-newos.*"), None)
-assert newos_abi == [".*-.*-newos.*", "6", "0.0.0"]
+                  if fields[0] == ".*newos.*"), None)
+assert newos_abi == [".*newos.*", "6", "0.0.0"]
+assert subprocess.check_output(["expr", "x86_64-pc-newos", ":", newos_abi[0]],
+                               text=True).strip() == "15"
 errno_header = (root / "sysdeps/unix/sysv/newos/bits/errno.h").read_text()
 errno_values = dict((name, int(value)) for name, value in
                     re.findall(r"^#define\s+(E[A-Z0-9_]+)\s+(\d+)\s*$",
