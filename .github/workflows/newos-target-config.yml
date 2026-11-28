@@ -42,9 +42,9 @@ jobs:
             CC=gcc
       - name: Generate actual glibc syscall wrapper list
         run: |
-          make -C ../build-newos -j2 "$GITHUB_WORKSPACE/../../build-newos/sysd-syscalls"
-          grep -F '#define MODULE_libc ' ../../build-newos/libc-modules.h
-          grep -F '#define MODULE_libm ' ../../build-newos/libc-modules.h
+          make -C ../build-newos -j2 "$GITHUB_WORKSPACE/../build-newos/sysd-syscalls"
+          grep -F '#define MODULE_libc ' ../build-newos/libc-modules.h
+          grep -F '#define MODULE_libm ' ../build-newos/libc-modules.h
           for call in 'close NUMBER=3' 'getpid NUMBER=39' 'open NUMBER=2' 'read NUMBER=0' 'write NUMBER=1'; do
             grep -F "#### CALL=$call" ../build-newos/sysd-syscalls
           done
@@ -68,7 +68,7 @@ jobs:
                [("weak_alias (__libc_write, __write)", "hidden_weak (__write)"),
                 ("weak_alias (__libc_write, write)", "hidden_weak (write)")]),
           ]
-          out = Path("../../build-newos/newos-wrapper-smoke")
+          out = Path("../build-newos/newos-wrapper-smoke")
           out.mkdir(exist_ok=True)
           for name, nr, nargs, ulong1, symbol, noerrno, aliases in rows:
               text = f"""#define SYSCALL_NAME {name}
@@ -89,7 +89,7 @@ jobs:
           for d in ${sysdep_dirs[@]}; do includes+=( -I"$GITHUB_WORKSPACE/$d" ); done
           for src in ../build-newos/newos-wrapper-smoke/*.S; do
             gcc -c -g -Werror=undef -Wa,--noexecstack -DASSEMBLER \
-              -include ../../build-newos/libc-modules.h -DMODULE_NAME=libc \
+              -include ../build-newos/libc-modules.h -DMODULE_NAME=libc \
               -include include/libc-symbols.h -DTOP_NAMESPACE=glibc \
               -fcf-protection "${includes[@]}" -x assembler-with-cpp \
               -o "${src%.S}.o" "$src"
