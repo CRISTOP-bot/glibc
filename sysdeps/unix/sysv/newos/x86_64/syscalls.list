@@ -4,6 +4,9 @@
 # wrappers if NEWOS adds pthread support; do not imply cancellation semantics.
 arch_prctl      -       arch_prctl      i:ii    __arch_prctl    arch_prctl
 close           -       close           i:i     __libc_close     __close close
+mmap            -       mmap            b:aUiiii __mmap          mmap
+mprotect        -       mprotect        i:aUi   __mprotect       mprotect
+munmap          -       munmap          i:aU    __munmap         munmap
 getpid          -       getpid          Ei:     __getpid         getpid
 open            -       open            i:siv   __libc_open __open open
 read            -       read            i:ibU   __libc_read      __read read
