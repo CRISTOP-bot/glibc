@@ -11,5 +11,6 @@
 #define __NR_open   2
 #define __NR_close  3
 #define __NR_getpid 39
+#define __NR_arch_prctl 158
 
 #endif /* _NEWOS_X86_64_ARCH_SYSCALL_H */
