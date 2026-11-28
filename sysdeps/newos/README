@@ -18,3 +18,15 @@ that does not satisfy glibc's errno contract and must be fixed or translated
 before ordinary libc error handling can be considered reliable. This port
 remains experimental until a cross build, static executable run, and runtime
 tests have completed in NEWOS.
+
+The current `x86_64/syscalls.list` is intentionally a single-threaded first
+allowlist (`read`, `write`, `open`, `close`, `getpid`). It uses non-cancellable
+syscall wrappers because NEWOS has no cancellation or pthread ABI. Do not infer
+POSIX cancellation behavior from the public symbol names. `bits/errno.h`
+currently assigns the conventional Unix numeric values; correct per-failure
+errno behavior still depends on the kernel returning specific negative errors.
+
+CI configures glibc and generates the actual `sysd-syscalls` file. It then
+assembles stubs derived from those generated rules with the host assembler as
+an ABI smoke test. This does not build a complete `libc.a`, does not use the
+NEWOS cross compiler, and does not execute a binary under NEWOS.
