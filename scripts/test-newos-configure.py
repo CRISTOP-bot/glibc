@@ -63,6 +63,14 @@ numbers = dict((name, int(number)) for name, number in
 assert all(row[2] in numbers for row in rows)
 assert numbers == {"read": 0, "write": 1, "open": 2, "close": 3,
                    "getpid": 39}, "unreviewed syscall became visible to generic wrappers"
+abi_tags = []
+for line in (root / "abi-tags").read_text().splitlines():
+    fields = line.split("#", 1)[0].split()
+    if fields:
+        abi_tags.append(fields)
+newos_abi = next((fields for fields in abi_tags
+                  if fields[0] == ".*-.*-newos.*"), None)
+assert newos_abi == [".*-.*-newos.*", "6", "0.0.0"]
 configure = (root / "configure").read_text(errors="replace")
 assert 'ls -d $srcdir/sysdeps/*/preconfigure' in configure
 print("NEWOS target/syscall source smoke test: PASS (configure/build/runtime not tested)")
