@@ -39,6 +39,7 @@ sysdep = (arch_dir / "sysdep.h").read_text()
 sysdep_asm = (arch_dir / "sysdep.S").read_text()
 syscall_asm = (arch_dir / "syscall.S").read_text()
 assert "int $0x80" in sysdep and '"int $0x80\\n\\t"' in sysdep
+assert '#define REGISTERS_CLOBBERED_BY_SYSCALL "cc"' in sysdep
 assert "DOARGS_4 movq %rcx, %r10" in sysdep
 assert "cmpq $-4095, %rax" in sysdep and "jae SYSCALL_ERROR_LABEL" in sysdep
 assert "int $0x80" in syscall_asm and "movq %r8, %r10" in syscall_asm
