@@ -45,7 +45,7 @@ jobs:
           make -C ../build-newos -j2 "$GITHUB_WORKSPACE/../build-newos/sysd-syscalls"
           grep -F '#define MODULE_libc ' ../build-newos/libc-modules.h
           grep -F '#define MODULE_libm ' ../build-newos/libc-modules.h
-          for call in 'arch_prctl NUMBER=158' 'arch_prctl NUMBER=158' 'close NUMBER=3' 'getpid NUMBER=39' 'open NUMBER=2' 'read NUMBER=0' 'write NUMBER=1'; do
+          for call in 'arch_prctl NUMBER=158' 'close NUMBER=3' 'getpid NUMBER=39' 'open NUMBER=2' 'read NUMBER=0' 'write NUMBER=1'; do
             grep -F "#### CALL=$call" ../build-newos/sysd-syscalls
           done
       - name: Assemble generated NEWOS syscall stubs (host compiler smoke only)
@@ -91,4 +91,4 @@ jobs:
             objdump -d "$obj" | grep -E 'cd 80[[:space:]]+int'
             nm -g --defined-only "$obj"
           done
-          test "$(find ../build-newos/newos-wrapper-smoke -name '*.o' | wc -l)" -eq 5
+          test "$(find ../build-newos/newos-wrapper-smoke -name '*.o' | wc -l)" -eq 6
