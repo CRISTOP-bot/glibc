@@ -48,3 +48,9 @@ The observations below are tied to those revisions and must be rechecked when th
 ## Acceptance rule
 
 A configure/build success on the host is not a port. Do not mark a milestone complete until its target binary is produced with the NEWOS toolchain and the corresponding behavior is exercised in NEWOS. Keep host-only tests, static-link tests, and QEMU boot/runtime tests reported separately.
+
+## Configure discovery milestone
+
+`sysdeps/newos/preconfigure` now selects `base_os=unix/sysv` and enables the configure platform gate only for x86_64 NEWOS. That lets the normal sysdeps resolver discover `sysdeps/unix/sysv/newos`; it does not imply the sysdeps are implemented or that `configure` completes. `scripts/test-newos-configure.py` checks triplet normalization, the preconfigure decisions, and required path presence. It is a smoke test, not a glibc configure/build/runtime test.
+
+The x86_64 `arch-syscall.h` number map is derived from the NEWOS kernel ABI pinned by the NEWOS superproject. It deliberately omits calls whose signatures or behavior do not match Linux, including nanosleep, fork/execve, signal delivery, and POSIX sockets. Even for the Linux-numbered subset, the current kernel syscall layer returns generic `-1` for most failures rather than a specific negative errno. Correct errno behavior is a blocker for a reliable glibc port; the number map alone is not a working syscall layer.
