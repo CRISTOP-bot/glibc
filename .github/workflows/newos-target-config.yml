@@ -1,0 +1,21 @@
+name: NEWOS target config smoke
+
+on:
+  push:
+    branches: [newos-port]
+  pull_request:
+    branches: [newos-port]
+
+permissions:
+  contents: read
+
+jobs:
+  configure-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Check NEWOS target naming and preconfigure hook
+        run: python3 scripts/test-newos-configure.py
