@@ -89,7 +89,7 @@ jobs:
           for d in ${sysdep_dirs[@]}; do includes+=( -I"$GITHUB_WORKSPACE/$d" ); done
           for src in build-newos/newos-wrapper-smoke/*.S; do
             gcc -c -g -Werror=undef -Wa,--noexecstack -DASSEMBLER \
-              -include build-newos/libc-modules.h -DMODULE_NAME=libc \
+              -include build-newos/libc-modules.h -DMODULE_NAME=libc -DMODULE_libpthread=0 \
               -include include/libc-symbols.h -DTOP_NAMESPACE=glibc \
               -fcf-protection "${includes[@]}" -x assembler-with-cpp \
               -o "${src%.S}.o" "$src"
