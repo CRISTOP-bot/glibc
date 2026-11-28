@@ -1,6 +1,7 @@
 name: NEWOS target config smoke
 
 on:
+  workflow_dispatch:
   push:
     branches: [newos-port]
   pull_request:
