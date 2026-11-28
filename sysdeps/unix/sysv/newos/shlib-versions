@@ -1,4 +1,5 @@
-# NEWOS currently supports static executables only.  This records glibc's
-# libc ABI SONAME version for internal build/module metadata; it does not
-# claim that shared libraries or a dynamic loader are supported.
+# Keep the upstream glibc SONAME ABI numbers for the libc and libm archives.
+# NEWOS currently targets static executables only; this metadata does not
+# claim shared-library or dynamic-loader support.
 libc=6
+libm=6
