@@ -74,3 +74,12 @@ A GitHub Actions smoke workflow passed on commits `e75f880d811cb1605c31a37a8658e
 ## Preventing accidental generic syscall exposure
 
 The first ABI audit found 53 candidates with matching numbers, but matching numbers alone do not prove data-layout or error-semantics compatibility. Because glibc can generate stubs from generic `sysdeps/unix/syscalls.list` when `__NR_*` names exist, `arch-syscall.h` now exports only the five calls in the reviewed wrapper allowlist. This intentionally defers all other numbers until their wrappers and layouts are implemented. CI checks the active macro set equals that allowlist.
+
+
+## ABI-note and generated-wrapper build milestones
+
+Added `abi-tags` entry `.*-.*-newos.* 6 0.0.0` so glibc can generate the startup ELF ABI note; tag 6 is NEWOS's private OS identifier after the six tags present in the audited upstream table. This is metadata for ELF notes, not proof the kernel interprets or validates this note. The existing `shlib-versions` file declares glibc's libc/libm ABI SONAME numbers for internal build metadata only; no shared-library or dynamic-loader support is claimed.
+
+A CI run completed actual glibc `configure` and generated `build-newos/sysd-syscalls`. The generated list contains `close=3`, `getpid=39`, `open=2`, `read=0`, and `write=1`, matching the allowlist. This validates target discovery and wrapper-rule generation, but not wrapper compilation or libc archive creation.
+
+A subsequent first `make all` smoke attempt reached `csu` and failed because no `abi-tags` entry matched `x86_64-pc-newos`; this was fixed by the NEWOS ABI-tag entry above. A rerun is in progress. The CI job uses the host `gcc`, not an `x86_64-elf` NEWOS cross compiler, and is not a target build or runtime test.
