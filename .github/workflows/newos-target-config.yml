@@ -11,12 +11,32 @@ permissions:
   contents: read
 
 jobs:
-  configure-smoke:
+  source-smoke:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.x'
-      - name: Check NEWOS target naming and preconfigure hook
+      - name: Check NEWOS target/syscall source contract
         run: python3 scripts/test-newos-configure.py
+
+  configure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install configure prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential bison gawk python3
+      - name: Configure glibc for NEWOS (host compiler only)
+        run: |
+          mkdir build-newos
+          cd build-newos
+          ../configure \
+            --build=x86_64-pc-linux-gnu \
+            --host=x86_64-pc-newos \
+            --prefix=/usr \
+            --disable-werror \
+            CC=gcc
