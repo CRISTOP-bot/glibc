@@ -177,6 +177,11 @@
 # define ZERO_EXTEND_5 /* nothing */
 # define ZERO_EXTEND_6 /* nothing */
 #else /* !__ASSEMBLER__ */
+
+/* The int $0x80 entry returns through the saved interrupt frame and preserves
+   the general registers except for the syscall result in rax.  */
+#define REGISTERS_CLOBBERED_BY_SYSCALL "cc"
+
 /* NB: This also works when X is an array.  For an array X,  type of
    (X) - (X) is ptrdiff_t, which is signed, since size of ptrdiff_t
    == size of pointer, cast is a NOP.   */
