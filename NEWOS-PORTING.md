@@ -69,3 +69,10 @@ A GitHub Actions smoke workflow passed on commits `e75f880d811cb1605c31a37a8658e
 - glibc still needs errno headers, startup/CRT integration, a supported syscall-wrapper set, and actual build-system integration. The current sysdeps directories include scope notes and low-level syscall code only.
 - The kernel lacks fork/execve, delivered signals, POSIX threads, file-backed mmap, and dynamic loading. A fully functional glibc port cannot be claimed until its required process/thread ABI is implemented or a genuinely supported static-only scope is proven.
 - No local compiler, Make, Autoconf, or Git is available in this workspace. No glibc configure/build or NEWOS runtime test has been run here.
+
+
+## Minimal generated syscall wrappers
+
+`sysdeps/unix/sysv/newos/x86_64/syscalls.list` now opts into only five generic syscall wrappers: `read`, `write`, `open`, `close`, and `getpid`. These entries use the NEWOS x86_64 syscall numbers and generic argument shapes verified from the kernel ABI. This is intentionally an initial allowlist, not a declaration that the full glibc syscall surface is available. In particular, no Linux-only syscall tables, socket calls, process creation, or signal calls are inherited. `open` currently has only the kernel's existing behavior; full POSIX mode/flag/error semantics remain incomplete.
+
+The GitHub Actions smoke test passed for the code-only commits through `9731aec3a029592e777dcb043ee11f1d056df54b`; it checks this allowlist against the committed number map but does not execute glibc's `make-syscalls.sh` or compile the resulting stubs.
