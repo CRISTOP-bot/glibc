@@ -34,6 +34,11 @@ for machine, os_name, expected in (
 
 assert (root / "sysdeps/unix/sysv/newos/README").is_file()
 exit_source = (root / "sysdeps/unix/sysv/newos/_exit.c").read_text()
+brk_source = (root / "sysdeps/unix/sysv/newos/brk.c").read_text()
+brk_call = (root / "sysdeps/unix/sysv/newos/brk_call.h").read_text()
+assert "__brk_call (addr)" in brk_source
+assert "__set_errno (ENOMEM)" in brk_source
+assert "INTERNAL_SYSCALL_CALL (brk, addr)" in brk_call
 assert "INLINE_SYSCALL_CALL (exit_group, status)" in exit_source
 assert "weak_alias (_exit, _Exit)" in exit_source
 arch_dir = root / "sysdeps/unix/sysv/newos/x86_64"
@@ -56,14 +61,15 @@ for line in (arch_dir / "syscalls.list").read_text().splitlines():
     line = line.split("#", 1)[0].strip()
     if line:
         rows.append(line.split())
-expected = {"arch_prctl": "arch_prctl", "close": "close", "exit_group": "exit_group",
-            "getpid": "getpid", "mmap": "mmap", "mprotect": "mprotect",
-            "munmap": "munmap", "open": "open", "read": "read", "write": "write"}
+expected = {"arch_prctl": "arch_prctl", "brk": "brk", "close": "close",
+            "exit_group": "exit_group", "getpid": "getpid", "mmap": "mmap",
+            "mprotect": "mprotect", "munmap": "munmap", "open": "open",
+            "read": "read", "write": "write"}
 assert {row[0]: row[2] for row in rows} == expected
-expected_args = {"arch_prctl": "i:ii", "close": "i:i", "exit_group": "i:i",
-                 "getpid": "Ei:", "mmap": "b:aUiiii", "mprotect": "i:aUi",
-                 "munmap": "i:aU", "open": "i:siv", "read": "i:ibU",
-                 "write": "i:ibU"}
+expected_args = {"arch_prctl": "i:ii", "brk": "i:U", "close": "i:i",
+                 "exit_group": "i:i", "getpid": "Ei:", "mmap": "b:aUiiii",
+                 "mprotect": "i:aUi", "munmap": "i:aU", "open": "i:siv",
+                 "read": "i:ibU", "write": "i:ibU"}
 assert {row[0]: row[3] for row in rows} == expected_args
 assert not any(row[3].startswith("C") for row in rows), \
     "thread cancellation is not supported by the current NEWOS ABI"
@@ -73,7 +79,7 @@ numbers = dict((name, int(number)) for name, number in
                           (arch_dir / "arch-syscall.h").read_text(), re.M))
 assert all(row[2] in numbers for row in rows)
 assert numbers == {"read": 0, "write": 1, "open": 2, "close": 3,
-                   "mmap": 9, "mprotect": 10, "munmap": 11, "exit_group": 231,
+                   "brk": 12, "mmap": 9, "mprotect": 10, "munmap": 11, "exit_group": 231,
                    "getpid": 39, "arch_prctl": 158}, \
     "unreviewed syscall became visible to generic wrappers"
 abi_tags = []
