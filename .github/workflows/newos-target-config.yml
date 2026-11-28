@@ -92,3 +92,6 @@ jobs:
             nm -g --defined-only "$obj"
           done
           test "$(find ../build-newos/newos-wrapper-smoke -name '*.o' | wc -l)" -eq 10
+
+      - name: Compile NEWOS _exit implementation with host compiler
+        run: make -C ../build-newos -j2 subdir=posix posix/_exit.o
