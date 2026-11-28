@@ -1,8 +1,11 @@
-# Select the generic Unix System V syscall layer for NEWOS.
-# This only identifies the target to configure; it does not imply a working port.
+# Select NEWOS only on the currently supported x86_64 architecture.
+# This enables target discovery; syscall implementation and ABI compatibility
+# are separate porting work and must not be inferred from this hook.
 case "$os" in
 newos*)
   base_os=unix/sysv
-  libc_config_ok=yes
+  case "$machine" in
+  x86_64) libc_config_ok=yes ;;
+  esac
   ;;
 esac
