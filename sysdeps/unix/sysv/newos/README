@@ -1,0 +1,12 @@
+NEWOS-specific Unix System V sysdeps
+====================================
+
+This is the operating-system layer selected for the NEWOS target. It must
+contain only interfaces verified against NEWOS's public syscall ABI; Linux
+syscall tables and Linux-only kernel assumptions are not inherited here.
+
+Initial implementation must establish the x86_64 syscall entry/return and
+error conventions, startup, process exit, basic file I/O, memory mapping,
+and clocks. Features NEWOS does not implement (including fork, execve,
+delivered signals, pthreads, sockets, and dynamic linking) must not be
+advertised as working by this port.
