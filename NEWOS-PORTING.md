@@ -58,7 +58,7 @@ The x86_64 `arch-syscall.h` number map is derived from the NEWOS kernel ABI pinn
 
 ## x86_64 syscall entry milestone
 
-The branch now contains `sysdeps/unix/sysv/newos/x86_64/sysdep.h`, `sysdep.S`, `syscall.S`, and an explicit `arch-syscall.h` table. The low-level path uses NEWOS `int $0x80`, the documented register order (`rax` number; `rdi`, `rsi`, `rdx`, `r10`, `r8`, `r9` arguments), and the kernel's negative-return error check. An initial audit checked 53 compatible-number candidates against the kernel header; the active header was then narrowed to only five reviewed definitions because glibc can generate generic wrappers whenever `__NR_*` macros are visible. The low-level errno trampoline follows glibc's negative-errno convention; because NEWOS still collapses most failures to `-1`, those failures will currently appear as `EPERM`. That is explicitly a kernel ABI blocker, not solved by this glibc code.
+The branch now contains `sysdeps/unix/sysv/newos/x86_64/sysdep.h`, `sysdep.S`, `syscall.S`, an explicit `arch-syscall.h` table, a narrow generated-wrapper list, and NEWOS `bits/errno.h`. The low-level path uses NEWOS `int $0x80`, the documented register order (`rax` number; `rdi`, `rsi`, `rdx`, `r10`, `r8`, `r9` arguments), and the kernel's negative-return error check. An initial audit checked 53 compatible-number candidates against the kernel header; the active header was then narrowed to a reviewed allowlist because glibc can generate generic wrappers whenever `__NR_*` macros are visible. The allowlist now contains `read`, `write`, `open`, `close`, `getpid`, and `arch_prctl`; the last supports initial FS-base setup, not POSIX threads. The low-level errno trampoline follows glibc's negative-errno convention; because NEWOS still collapses most failures to `-1`, those failures will currently appear as `EPERM`. That is explicitly a kernel ABI blocker, not solved by this glibc code.
 
 A GitHub Actions smoke workflow passed on commits `e75f880d811cb1605c31a37a8658eaded42f6e9e`, `23d9260d645825487696e531e9e5c33cde2d46f7`, and `3a0b64faa4e815deb709510446a31f1c152185fd`. It checks target-name normalization, the preconfigure decisions, syscall source shape, and syscall-number agreement encoded in the committed table. It does **not** run glibc `configure`, compile glibc, or boot/run an executable in NEWOS.
 
@@ -76,10 +76,17 @@ A GitHub Actions smoke workflow passed on commits `e75f880d811cb1605c31a37a8658e
 The first ABI audit found 53 candidates with matching numbers, but matching numbers alone do not prove data-layout or error-semantics compatibility. Because glibc can generate stubs from generic `sysdeps/unix/syscalls.list` when `__NR_*` names exist, `arch-syscall.h` now exports only the five calls in the reviewed wrapper allowlist. This intentionally defers all other numbers until their wrappers and layouts are implemented. CI checks the active macro set equals that allowlist.
 
 
-## ABI-note and generated-wrapper build milestones
+## ABI-note, errno, and generated-wrapper milestones
 
 Added `abi-tags` entry `.*-.*-newos.* 6 0.0.0` so glibc can generate the startup ELF ABI note; tag 6 is NEWOS's private OS identifier after the six tags present in the audited upstream table. This is metadata for ELF notes, not proof the kernel interprets or validates this note. The existing `shlib-versions` file declares glibc's libc/libm ABI SONAME numbers for internal build metadata only; no shared-library or dynamic-loader support is claimed.
 
 A CI run completed actual glibc `configure` and generated `build-newos/sysd-syscalls`. The generated list contains `close=3`, `getpid=39`, `open=2`, `read=0`, and `write=1`, matching the allowlist. This validates target discovery and wrapper-rule generation, but not wrapper compilation or libc archive creation.
 
 A subsequent first `make all` smoke attempt reached `csu` and failed because no `abi-tags` entry matched `x86_64-pc-newos`; this was fixed by the NEWOS ABI-tag entry above. A rerun is in progress. The CI job uses the host `gcc`, not an `x86_64-elf` NEWOS cross compiler, and is not a target build or runtime test.
+
+
+## Latest verified CI milestone
+
+At commit `f9291ad85e11e0fd90eea3ba8827962bb2ea7a2e`, GitHub Actions completed successfully for: (1) `configure` using `x86_64-pc-newos`, (2) generation of `sysd-syscalls` by glibc's own `make-syscalls.sh`, and (3) assembly of six stub objects reconstructed directly from the generated rules and compiled with the NEWOS x86_64 sysdeps paths. The objects were checked for the `int $0x80` opcode and symbol definitions. The subsequent wrapper list addition of `arch_prctl` and CI checks are in progress in later commits and must be verified separately. This remains a host-compiler assembler smoke test: no complete glibc archive, NEWOS cross-compiler output, static executable, or NEWOS runtime test has yet passed.
+
+The `errno` header defines conventional Unix errno numbers, but NEWOS currently returns generic `-1` for many errors; therefore only numeric constants and assembly linkage are verified, not correct per-error runtime `errno` results.
