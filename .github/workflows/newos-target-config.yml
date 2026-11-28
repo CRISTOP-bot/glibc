@@ -34,7 +34,7 @@ jobs:
         run: |
           mkdir build-newos
           cd build-newos
-          ../configure \
+          "$GITHUB_WORKSPACE/configure" \
             --build=x86_64-pc-linux-gnu \
             --host=x86_64-pc-newos \
             --prefix=/usr \
