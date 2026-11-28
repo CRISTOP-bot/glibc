@@ -1,8 +1,9 @@
-# NEWOS x86_64: direct wrappers whose syscall number and register signature
-# match the glibc generic syscall template.  This is intentionally small.
-# Keep unsupported operations out; do not assume Linux syscall availability.
-close           -       close           Ci:i    __libc_close     __close close
+# NEWOS has no POSIX thread/cancellation ABI yet.  These initial wrappers use
+# non-cancellable syscall signatures and are suitable only for the explicitly
+# single-threaded first milestone.  Replace them with cancellation-aware C
+# wrappers if NEWOS adds pthread support; do not imply cancellation semantics.
+close           -       close           i:i     __libc_close     __close close
 getpid          -       getpid          Ei:     __getpid         getpid
-open            -       open            Ci:siv  __libc_open __open open
-read            -       read            Ci:ibU  __libc_read      __read read
-write           -       write           Ci:ibU  __libc_write     __write write
+open            -       open            i:siv   __libc_open __open open
+read            -       read            i:ibU   __libc_read      __read read
+write           -       write           i:ibU   __libc_write     __write write
