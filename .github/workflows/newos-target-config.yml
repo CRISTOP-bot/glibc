@@ -38,7 +38,6 @@ jobs:
             --build=x86_64-pc-linux-gnu \
             --host=x86_64-pc-newos \
             --prefix=/usr \
-            --disable-shared \
             --disable-werror \
             CC=gcc
       - name: Generate actual glibc syscall wrapper list
