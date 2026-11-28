@@ -30,3 +30,4 @@
 
 # There is no catch-all default here because every supported OS that uses
 # ELF must have its own unique ABI tag.
+.*-.*-newos.*		6	0.0.0	# NEWOS private ABI tag; initial kernel ABI baseline
