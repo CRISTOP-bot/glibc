@@ -3,6 +3,7 @@
 # single-threaded first milestone.  Replace them with cancellation-aware C
 # wrappers if NEWOS adds pthread support; do not imply cancellation semantics.
 arch_prctl      -       arch_prctl      i:ii    __arch_prctl    arch_prctl
+brk             -       brk             i:U     __brk            brk
 exit_group      -       exit_group      i:i     __exit_group    exit_group
 close           -       close           i:i     __libc_close     __close close
 mmap            -       mmap            b:aUiiii __mmap          mmap
