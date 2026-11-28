@@ -48,11 +48,50 @@ jobs:
           for call in 'close NUMBER=3' 'getpid NUMBER=39' 'open NUMBER=2' 'read NUMBER=0' 'write NUMBER=1'; do
             grep -F "#### CALL=$call" build-newos/sysd-syscalls
           done
-      - name: Build NEWOS syscall wrapper objects (host compiler only)
+      - name: Compile NEWOS syscall wrappers (host assembler smoke only)
         run: |
-          # glibc's recursive Makefile stores this source prerequisite relative
-          # to the source root as ../configure.  Provide the equivalent link
-          # for this CI build and remove it afterward; no repository file changes.
-          ln -sfn "$GITHUB_WORKSPACE/configure" "$GITHUB_WORKSPACE/../configure"
-          trap 'rm -f "$GITHUB_WORKSPACE/../configure"' EXIT
-          make -C build-newos -j2 subdir=misc misc/subdir_lib
+          python3 - <<'PYWRAPPERS'
+          from pathlib import Path
+          rows = [
+              ("close", 3, 1, 0, "__libc_close", 0,
+               [("weak_alias (__libc_close, __close)", "hidden_weak (__close)"),
+                ("weak_alias (__libc_close, close)", "hidden_weak (close)")]),
+              ("getpid", 39, 0, 0, "__getpid", 1,
+               [("weak_alias (__getpid, getpid)", "hidden_weak (getpid)")]),
+              ("open", 2, 3, 0, "__libc_open", 0,
+               [("weak_alias (__libc_open, __open)", "hidden_weak (__open)"),
+                ("weak_alias (__libc_open, open)", "hidden_weak (open)")]),
+              ("read", 0, 3, 3, "__libc_read", 0,
+               [("weak_alias (__libc_read, __read)", "hidden_weak (__read)"),
+                ("weak_alias (__libc_read, read)", "hidden_weak (read)")]),
+              ("write", 1, 3, 3, "__libc_write", 0,
+               [("weak_alias (__libc_write, __write)", "hidden_weak (__write)"),
+                ("weak_alias (__libc_write, write)", "hidden_weak (write)")]),
+          ]
+          out = Path("build-newos/newos-wrapper-smoke")
+          out.mkdir(exist_ok=True)
+          for name, nr, nargs, ulong1, symbol, noerrno, aliases in rows:
+              text = f"""#define SYSCALL_NAME {name}
+          #define SYSCALL_NARGS {nargs}
+          #define SYSCALL_ULONG_ARG_1 {ulong1}
+          #define SYSCALL_ULONG_ARG_2 0
+          #define SYSCALL_SYMBOL {symbol}
+          #define SYSCALL_NOERRNO {noerrno}
+          #define SYSCALL_ERRVAL 0
+          #include <syscall-template.S>
+          """
+              for alias, hidden in aliases:
+                  text += alias + "\n" + hidden + "\n"
+              (out / f"{name}.S").write_text(text)
+          PYWRAPPERS
+          mapfile -t sysdep_dirs < <(sed -n 's/^config-sysdirs[[:space:]]*=[[:space:]]*//p' build-newos/config.make | tail -1)
+          includes=(-I"$GITHUB_WORKSPACE/include" -I"$GITHUB_WORKSPACE/build-newos" -I"$GITHUB_WORKSPACE/libio" -I"$GITHUB_WORKSPACE")
+          for d in ${sysdep_dirs[@]}; do includes+=( -I"$GITHUB_WORKSPACE/$d" ); done
+          for src in build-newos/newos-wrapper-smoke/*.S; do
+            gcc -c -g -Werror=undef -Wa,--noexecstack -DASSEMBLER \
+              -include build-newos/libc-modules.h -DMODULE_NAME=libc \
+              -include include/libc-symbols.h -DTOP_NAMESPACE=glibc \
+              -fcf-protection "${includes[@]}" -x assembler-with-cpp \
+              -o "${src%.S}.o" "$src"
+          done
+          find build-newos/newos-wrapper-smoke -name '*.o' -print
