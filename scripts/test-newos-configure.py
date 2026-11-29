@@ -66,14 +66,16 @@ expected = {"arch_prctl": "arch_prctl", "brk": "brk", "close": "close",
             "getegid": "getegid", "geteuid": "geteuid", "getgid": "getgid",
             "getpid": "getpid", "gettimeofday": "gettimeofday", "getuid": "getuid",
             "lseek": "lseek", "mmap": "mmap", "mprotect": "mprotect",
-            "munmap": "munmap", "open": "open", "read": "read", "write": "write"}
+            "munmap": "munmap", "open": "open", "read": "read", "readv": "readv",
+            "write": "write", "writev": "writev"}
 assert {row[0]: row[2] for row in rows} == expected
 expected_args = {"arch_prctl": "i:ii", "brk": "i:U", "close": "i:i",
                  "clock_gettime": "i:ip", "exit_group": "i:i", "getegid": "Ei:",
                  "geteuid": "Ei:", "getgid": "Ei:", "getpid": "Ei:",
                  "gettimeofday": "i:pp", "getuid": "Ei:", "lseek": "i:iii",
                  "mmap": "b:aUiiii", "mprotect": "i:aUi", "munmap": "i:aU",
-                 "open": "i:siv", "read": "i:ibU", "write": "i:ibU"}
+                 "open": "i:siv", "read": "i:ibU", "readv": "i:ipi",
+                 "write": "i:ibU", "writev": "i:ipi"}
 assert {row[0]: row[3] for row in rows} == expected_args
 assert not any(row[3].startswith("C") for row in rows), \
     "thread cancellation is not supported by the current NEWOS ABI"
@@ -84,6 +86,7 @@ numbers = dict((name, int(number)) for name, number in
 assert all(row[2] in numbers for row in rows)
 assert numbers == {"read": 0, "write": 1, "open": 2, "close": 3,
                    "brk": 12, "lseek": 8, "mmap": 9, "mprotect": 10, "munmap": 11,
+                   "readv": 19, "writev": 20,
                    "exit_group": 231, "gettimeofday": 96, "clock_gettime": 228,
                    "getpid": 39, "getuid": 102, "getgid": 104, "geteuid": 107,
                    "getegid": 108, "arch_prctl": 158}, \
