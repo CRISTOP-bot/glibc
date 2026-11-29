@@ -14,6 +14,9 @@ geteuid         -       geteuid         Ei:     __geteuid       geteuid
 getgid          -       getgid          Ei:     __getgid        getgid
 getpid          -       getpid          Ei:     __getpid         getpid
 getuid          -       getuid          Ei:     __getuid        getuid
+gettimeofday    -       gettimeofday    i:pp    __gettimeofday  gettimeofday
+clock_gettime   -       clock_gettime   i:ip    __clock_gettime clock_gettime
+lseek           -       lseek           i:iii   __libc_lseek    __lseek lseek
 open            -       open            i:siv   __libc_open __open open
 read            -       read            i:ibU   __libc_read      __read read
 write           -       write           i:ibU   __libc_write     __write write
