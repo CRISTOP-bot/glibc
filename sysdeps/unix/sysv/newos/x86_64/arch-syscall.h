@@ -11,8 +11,11 @@
 #define __NR_open   2
 #define __NR_close  3
 #define __NR_brk 12
+#define __NR_lseek 8
 #define __NR_mmap 9
 #define __NR_exit_group 231
+#define __NR_gettimeofday 96
+#define __NR_clock_gettime 228
 #define __NR_getuid 102
 #define __NR_getgid 104
 #define __NR_geteuid 107
