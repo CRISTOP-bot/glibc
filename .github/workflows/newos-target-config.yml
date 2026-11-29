@@ -93,3 +93,12 @@ jobs:
           done
           test "$(find ../build-newos/newos-wrapper-smoke -name '*.o' | wc -l)" -eq 15
 
+
+      - name: Compile NEWOS brk and exit C sysdeps (host compiler only)
+        run: |
+          ln -sfn "$GITHUB_WORKSPACE/configure" "$GITHUB_WORKSPACE/../configure"
+          ln -sfn "$GITHUB_WORKSPACE/config.make.in" "$GITHUB_WORKSPACE/../config.make.in"
+          ln -sfn "$GITHUB_WORKSPACE/config.h.in" "$GITHUB_WORKSPACE/../config.h.in"
+          trap 'rm -f "$GITHUB_WORKSPACE/../configure" "$GITHUB_WORKSPACE/../config.make.in" "$GITHUB_WORKSPACE/../config.h.in"' EXIT
+          make -C ../build-newos -j2 subdir=posix posix/_exit.o
+          make -C ../build-newos -j2 subdir=posix posix/brk.o
