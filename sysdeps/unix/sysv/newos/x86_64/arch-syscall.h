@@ -13,6 +13,8 @@
 #define __NR_brk 12
 #define __NR_lseek 8
 #define __NR_mmap 9
+#define __NR_readv 19
+#define __NR_writev 20
 #define __NR_exit_group 231
 #define __NR_gettimeofday 96
 #define __NR_clock_gettime 228
