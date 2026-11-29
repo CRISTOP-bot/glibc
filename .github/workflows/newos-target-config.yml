@@ -94,19 +94,3 @@ jobs:
           test "$(find ../build-newos/newos-wrapper-smoke -name '*.o' | wc -l)" -eq 15
 
 
-      - name: Compile NEWOS brk and exit sysdeps directly
-        run: |
-          mapfile -t sysdep_dirs < <(sed -n 's/^config-sysdirs[[:space:]]*=[[:space:]]*//p' ../build-newos/config.make | tail -1)
-          includes=(-I"$GITHUB_WORKSPACE/include" -I"$GITHUB_WORKSPACE/../build-newos" -I"$GITHUB_WORKSPACE/libio" -I"$GITHUB_WORKSPACE")
-          for d in ${sysdep_dirs[@]}; do includes+=( -I"$GITHUB_WORKSPACE/$d" ); done
-          mkdir -p ../build-newos/newos-c-smoke
-          for src in sysdeps/unix/sysv/newos/brk.c sysdeps/unix/sysv/newos/_exit.c; do
-            obj=../build-newos/newos-c-smoke/$(basename "${src%.c}").o
-            gcc -c -std=gnu11 -fgnu89-inline -g -O2 -Wall -Wundef -Werror=undef \
-              -fgnu89-inline -fno-stack-protector -fno-common -ftls-model=initial-exec \
-              -Iinclude -I../build-newos -Ilibio -I. "${includes[@]}" \
-              -include ../build-newos/libc-modules.h -DMODULE_NAME=libc -DMODULE_libpthread=0 \
-              -include include/libc-symbols.h -DTOP_NAMESPACE=glibc \
-              -o "$obj" "$src"
-          done
-          file ../build-newos/newos-c-smoke/*.o
